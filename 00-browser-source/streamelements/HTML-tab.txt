@@ -1,0 +1,5 @@
+<!-- Riddlewick Arcane - StreamElements custom widget: paste into the HTML tab. {{assetBase}} = the web address of your hosted 00-browser-source folder (see README). -->
+<div id="arc-stage"><canvas id="arc"></canvas></div>
+<script src="{{assetBase}}engine.js"></script>
+<script src="{{assetBase}}alerts-b.js"></script>
+<script src="{{assetBase}}widget-core.js"></script>

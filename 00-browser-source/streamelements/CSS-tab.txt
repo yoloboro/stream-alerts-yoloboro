@@ -1,0 +1,6 @@
+/* Riddlewick Arcane - StreamElements custom widget: paste into the CSS tab */
+@font-face { font-family: "RW Fraunces"; src: url("{{assetBase}}fonts/Fraunces-VF.ttf") format("truetype"); font-weight: 100 900; }
+@font-face { font-family: "RW Cinzel"; src: url("{{assetBase}}fonts/Cinzel-Variable.ttf") format("truetype"); font-weight: 400 900; }
+@font-face { font-family: "RW Garamond"; src: url("{{assetBase}}fonts/EBGaramond-Variable.ttf") format("truetype"); font-weight: 400 800; }
+html, body { margin: 0; background: transparent; overflow: hidden; }
+#arc-stage { position: absolute; inset: 0; }

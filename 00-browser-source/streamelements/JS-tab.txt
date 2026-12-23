@@ -1,0 +1,56 @@
+/* Riddlewick Arcane - StreamElements custom widget: paste into the JS tab.
+   Uses only documented StreamElements widget events: onWidgetLoad, onEventReceived (follower-latest, subscriber-latest,
+   tip-latest, raid-latest, cheer-latest, widget-button) and onSessionUpdate (follower-total for the milestone).
+   No tokens or keys: StreamElements delivers the events to the widget itself. */
+let arcane = null, fd = {}, currency = '$', lastFollowers = null;
+const ARC_TYPES = ['follow', 'sub', 'gift', 'donation', 'raid', 'milestone'];
+
+function arcSettings(f) {
+  const types = {};
+  for (const t of ARC_TYPES) types[t] = { on: f[t + 'On'] !== false, label: f[t + 'Label'] || '', duration: +f[t + 'Seconds'] || 0 };
+  return { theme: f.theme || 'arcane', font: f.font || 'fraunces', glow: f.useCustom ? f.glow : '', metal: f.useCustom ? f.metal : '',
+    volume: f.volume === undefined ? 70 : +f.volume, sound: f.sound !== false, intensity: f.intensity || 'normal', motion: f.motion || 'full',
+    position: f.position || 'top', scale: +f.scale || 1, gap: f.gap === undefined ? 1.2 : +f.gap, demo: false, types };
+}
+function arcStart() {                                            // the engine scripts load from your hosted folder (HTML tab)
+  if (!window.ArcaneWidget || !window.ARCANE) { setTimeout(arcStart, 100); return; }
+  let base = String(fd.assetBase || '').trim(); if (base && !base.endsWith('/')) base += '/';
+  arcane = window.ArcaneWidget.create({ canvas: document.getElementById('arc'), base, settings: arcSettings(fd) });
+}
+const money = (amount, sym) => { const n = Number(amount); return isFinite(n) ? sym + n.toFixed(n % 1 ? 2 : 0) : String(amount || ''); };
+
+window.addEventListener('onWidgetLoad', function (obj) {
+  fd = obj.detail.fieldData || {};
+  if (obj.detail.currency && obj.detail.currency.symbol) currency = obj.detail.currency.symbol;
+  const s = obj.detail.session && obj.detail.session.data;
+  if (s && s['follower-total']) lastFollowers = s['follower-total'].count;
+  arcStart();
+});
+
+window.addEventListener('onEventReceived', function (obj) {
+  if (!arcane || !obj.detail) return;
+  const l = obj.detail.listener, e = obj.detail.event || {};
+  if (l === 'follower-latest') return arcane.push({ type: 'follow', name: e.name });
+  if (l === 'subscriber-latest') {
+    if (e.bulkGifted) return arcane.push({ type: 'gift', name: e.sender || e.name, count: e.amount });        // community gift: one alert for the bundle
+    if (e.isCommunityGift) return;                                                                        // its single recipients: skipped (no alert spam)
+    if (e.gifted) return arcane.push({ type: 'gift', name: e.sender || e.name, count: 1 });
+    const m = +e.amount || 1; return arcane.push({ type: 'sub', name: e.name, detail: m > 1 ? m + ' months' : '' });
+  }
+  if (l === 'tip-latest') return arcane.push({ type: 'donation', name: e.name, amount: money(e.amount, currency) });
+  if (l === 'cheer-latest' && fd.cheerAsDonation !== false) return arcane.push({ type: 'donation', name: e.name, amount: (+e.amount || 0) + ' bits' });
+  if (l === 'raid-latest') return arcane.push({ type: 'raid', name: e.name, viewers: e.amount });
+  if (l === 'widget-button') {                                   // test buttons in the widget's settings panel
+    const k = obj.detail.field, n = fd.testName || 'Test Viewer';
+    const T = { testFollow: { type: 'follow', name: n }, testSub: { type: 'sub', name: n, detail: '3 months' }, testGift: { type: 'gift', name: n, count: 5 },
+      testDonation: { type: 'donation', name: n, amount: money(5, currency) }, testRaid: { type: 'raid', name: n, viewers: 42 }, testMilestone: { type: 'milestone', name: (fd.milestoneFollowers || 1000).toLocaleString('en-US') + ' Followers' } };
+    if (T[k]) arcane.push(T[k]);
+  }
+});
+
+window.addEventListener('onSessionUpdate', function (obj) {      // milestone: the follower total reaches your target
+  if (!arcane) return; const s = obj.detail.session || {}, ft = s['follower-total']; if (!ft) return;
+  const target = +fd.milestoneFollowers || 0, now = +ft.count;
+  if (target && lastFollowers !== null && lastFollowers < target && now >= target) arcane.push({ type: 'milestone', name: target.toLocaleString('en-US') + ' Followers' });
+  lastFollowers = now;
+});

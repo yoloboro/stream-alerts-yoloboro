@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Riddlewick Arcane - alert widget</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"RW Fraunces";src:url(fonts/Fraunces-VF.ttf) format("truetype");font-weight:100 900}
+@font-face{font-family:"RW Cinzel";src:url(fonts/Cinzel-Variable.ttf) format("truetype");font-weight:400 900}
+@font-face{font-family:"RW Garamond";src:url(fonts/EBGaramond-Variable.ttf) format("truetype");font-weight:400 800}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+#stage{position:absolute;inset:0}
+#hint{position:absolute;left:12px;bottom:10px;font:13px/1.4 system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:6px;display:none}
+</style></head>
+<body><div id="stage"><canvas id="c"></canvas></div><div id="hint"></div>
+<script src="widget-settings.js" onerror="window.ARCANE_WIDGET=null"></script>
+<script src="engine.js"></script><script src="alerts-b.js"></script><script src="widget-core.js"></script>
+<script>
+/* OBS browser source: widget.html?s=<settings from settings.html>  (1920 x 1080, "Shutdown source when not visible" off).
+   Test without a stream: add &demo=1 (fictional events), or right-click the source > Interact and press 1-6. */
+(function () {
+  const W = window.ArcaneWidget, settings = W.merge(W.merge(W.DEFAULTS, window.ARCANE_WIDGET || {}), W.fromURL(location.search));
+  const w = W.create({ canvas: document.getElementById('c'), settings });
+  window.arcaneWidget = w; window.arcaneEvent = e => w.push(e);          // for other integrations on the same page
+  const KEYS = { '1': { type: 'follow', name: 'Test Follower' }, '2': { type: 'sub', name: 'Test Subscriber', detail: '3 months' }, '3': { type: 'gift', name: 'Test Gifter', count: 5 },
+    '4': { type: 'donation', name: 'Test Donor', amount: '€5.00' }, '5': { type: 'raid', name: 'Test Raider', viewers: 42 }, '6': { type: 'milestone', name: '1,000 Followers' } };
+  addEventListener('keydown', e => { if (KEYS[e.key]) w.push(KEYS[e.key]); if (e.key === 'h') { const h = document.getElementById('hint'); h.style.display = h.style.display ? '' : 'block'; h.textContent = 'Test keys: 1 follow · 2 sub · 3 gift · 4 donation · 5 raid · 6 milestone · 0 clear'; } if (e.key === '0') w.clear(); });
+  try { const bc = new BroadcastChannel('riddlewick-arcane');               // settings page "Send to widget" (same browser + same origin only)
+    bc.onmessage = m => { const d = m.data || {}; if (d.cmd === 'event') w.push(d.event); if (d.cmd === 'settings') w.apply(d.settings); }; } catch (e) {}
+})();
+</script></body></html>

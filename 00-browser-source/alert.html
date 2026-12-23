@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Riddlewick Arcane - alerts</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"RW Fraunces";src:url(fonts/Fraunces-VF.ttf) format("truetype");font-weight:100 900}
+@font-face{font-family:"RW Cinzel";src:url(fonts/Cinzel-Variable.ttf) format("truetype");font-weight:400 900}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#c{width:1000px;height:640px;transform-origin:center}
+</style></head>
+<body><div id="stage"><canvas id="c" width="1000" height="640"></canvas></div>
+<script src="settings.js" onerror="window.ARCANE_SETTINGS={}"></script>
+<script src="engine.js"></script>
+<script src="alerts-b.js"></script>
+<script>
+(function () {
+  const A = window.ARCANE, c = document.getElementById('c'), ctx = c.getContext('2d');
+  const q = new URLSearchParams(location.search), S = Object.assign({}, window.ARCANE_SETTINGS || {});
+  const pick = (k, d) => q.has(k) ? q.get(k) : (S[k] !== undefined && S[k] !== '' ? S[k] : d);
+  const bool = v => !(v === false || v === 'false' || v === '0' || v === 'off' || v === 0);
+  const hex = v => v ? (String(v)[0] === '#' ? String(v) : '#' + v) : '';
+  const SOUNDS = { follow: 'sound/arcane-spark.ogg', sub: 'sound/summoning-portal.ogg', gift: 'sound/chain-lightning.ogg', donation: 'sound/meteor-impact.ogg', raid: 'sound/dragon-awakening.ogg', milestone: 'sound/legendary-ascension.ogg' };
+  const type = SOUNDS[pick('type', 'follow')] ? pick('type', 'follow') : 'follow', D = A.DEF[type];
+  const cfg = {
+    type, name: pick('name', type === 'milestone' ? '1,000 Followers' : 'Riddlewick'), label: pick('label', type === 'follow' ? 'New Follower' : ''), theme: pick('theme', 'arcane'),
+    count: +pick('count', 5) || 5, amount: pick('amount', '€5.00'), viewers: +pick('viewers', 42) || 0, detail: pick('detail', ''),
+    T: Math.min(D.max, Math.max(D.min, +pick('duration', pick('dur', D.T)) || D.T)), sound: bool(pick('sound', true)), volume: Math.min(100, Math.max(0, +pick('volume', 70))),
+    intensity: pick('intensity', 'normal'), motion: pick('motion', 'full'), text: bool(pick('text', true)),
+    scale: Math.min(1.5, Math.max(.5, +pick('scale', 1) || 1)), position: pick('position', 'center'),
+    colors: { glow: hex(pick('glow', '')), metal: hex(pick('metal', '')) }, demo: bool(pick('demo', false)),
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) cfg.motion = 'reduced';
+  // position + scale
+  const st = document.getElementById('stage').style, pos = cfg.position;
+  st.alignItems = /top/.test(pos) ? 'flex-start' : /bottom/.test(pos) ? 'flex-end' : 'center';
+  st.justifyContent = /left/.test(pos) ? 'flex-start' : /right/.test(pos) ? 'flex-end' : 'center';
+  c.style.transform = `scale(${cfg.scale})`; c.style.transformOrigin = `${/left/.test(pos) ? 'left' : /right/.test(pos) ? 'right' : 'center'} ${/top/.test(pos) ? 'top' : /bottom/.test(pos) ? 'bottom' : 'center'}`;
+
+  const snd = new Audio; snd.preload = 'auto'; snd.src = SOUNDS[type];
+  let start = -1, cur = null, raf = 0;
+  function frame(now) { const t = (now - start) / 1000; A.alerts[cur.type](ctx, t, cur);
+    if (t < cur.T + .05) raf = requestAnimationFrame(frame); else { ctx.clearRect(0, 0, c.width, c.height); raf = 0; if (cur.demo) setTimeout(() => play(), 1600); } }
+  const DEMO = ['Riddlewick', 'MoonMoth_77', 'Sir Pixelot', 'Wren the Bold', 'Quillbeard', 'NovaSpark'];
+  let di = 0;
+  function play(over) {
+    cur = Object.assign({}, cfg, over || {}); if (cfg.demo && !over) cur.name = DEMO[di++ % DEMO.length];
+    if (cur.sound) { try { snd.currentTime = 0; snd.volume = cur.volume / 100; snd.play().catch(() => {}); } catch (e) {} }
+    cancelAnimationFrame(raf); start = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  window.arcaneAlert = play;                                   // e.g. arcaneAlert({name:'Mira'}) from a widget
+  window.render = (t, o) => { o = o || {}; const c = Object.assign({}, cfg, o);
+    if (o.type && o.type !== cfg.type) { if (!('label' in o)) c.label = o.type === 'follow' ? 'New Follower' : ''; if (!('name' in o) && !q.has('name')) c.name = o.type === 'milestone' ? '1,000 Followers' : 'Riddlewick'; }
+    A.alerts[c.type || 'follow'](ctx, t, c); };   // deterministic frame for the renderer
+  window.ready = A.ready.then(() => true);
+  A.ready.then(() => { if (!q.has('render')) play(); });
+})();
+</script></body></html>

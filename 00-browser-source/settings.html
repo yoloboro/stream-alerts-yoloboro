@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Riddlewick Arcane - widget settings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"RW Fraunces";src:url(fonts/Fraunces-VF.ttf) format("truetype");font-weight:100 900}
+@font-face{font-family:"RW Cinzel";src:url(fonts/Cinzel-Variable.ttf) format("truetype");font-weight:400 900}
+@font-face{font-family:"RW Garamond";src:url(fonts/EBGaramond-Variable.ttf) format("truetype");font-weight:400 800}
+@font-face{font-family:"RW Sans";src:url(fonts/InstrumentSans.ttf) format("truetype");font-weight:400 700}
+:root{--bg:#0f0a1c;--panel:#170f2b;--line:#2e2448;--line2:#43366a;--ink:#f4eee4;--mut:#b8acd2;--gold:#e9c47a;--gold2:#8f6a2e;--violet:#9a63ff;--ok:#5fd39a;--focus:#f2d48f}
+*{box-sizing:border-box}
+html{color-scheme:dark;scrollbar-color:var(--line2) var(--bg);background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 "RW Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+::selection{background:var(--gold);color:#1a1208}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+h1,h2{font-family:"RW Fraunces",Georgia,serif;font-weight:600;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(28px,3.2vw,40px);line-height:1.1}
+h2{font-size:21px;margin:0 0 14px}
+.wrap{max-width:1480px;margin:0 auto;padding:28px 28px 80px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+header p{margin:6px 0 0;color:var(--mut);max-width:60ch}
+.layout{display:grid;grid-template-columns:minmax(380px,520px) 1fr;gap:28px;align-items:start}
+.col{display:grid;gap:18px}
+section{background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0)),var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.row{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center;margin:12px 0}
+.row>label,.lab{color:var(--mut);font-size:14px}
+input[type=text],input[type=number],select{width:100%;background:#0c0718;color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:inherit;font-size:15px}
+input[type=number]{width:84px}
+input[type=range]{width:100%;accent-color:var(--gold)}
+input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.seg label{padding:7px 14px;cursor:pointer;font-size:14px;color:var(--mut);transition:background .2s,color .2s}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked+span{color:#1a1208}
+.seg label:has(input:checked){background:var(--gold);color:#1a1208}
+.seg label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-2px}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw{position:relative;cursor:pointer;border:1px solid var(--line2);border-radius:12px;padding:10px;display:grid;gap:8px;justify-items:start;transition:border-color .2s,transform .2s}
+.sw:hover{border-color:var(--gold2)}
+.sw:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.sw:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.sw input{position:absolute;opacity:0}
+.chip{width:100%;height:34px;border-radius:8px}
+.sw b{font-weight:600;font-size:14px}
+.fonts{display:grid;gap:8px}
+.fonts label{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line2);border-radius:10px;padding:8px 14px;cursor:pointer}
+.fonts label:has(input:checked){border-color:var(--gold)}
+.fonts span.pv{font-size:24px;font-weight:600}
+.fonts input{accent-color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:500;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.04)}
+td input[type=text]{padding:6px 8px}
+.val{min-width:44px;text-align:right;color:var(--gold)}
+.inline{display:flex;gap:12px;align-items:center}
+.preview{position:sticky;top:18px;display:grid;gap:14px}
+.stage{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#101010}
+.stage.checker{background:repeating-conic-gradient(#2a2a2e 0 25%,#202024 0 50%) 0 0/24px 24px}
+.stage.dark{background:#000}.stage.light{background:#f2f2f2}
+.stage .inner{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.stage img.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:9px;border:1px solid var(--line2);background:#1d1434;color:var(--ink);padding:8px 14px;transition:background .2s,border-color .2s,transform .1s}
+button:hover{border-color:var(--gold2);background:#251a42}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--gold);color:#1a1208;border-color:var(--gold);font-weight:600}
+button.primary:hover{background:#f2d48f}
+.tests{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.tests button{padding:10px 6px}
+.status{color:var(--mut);font-size:14px;min-height:21px}
+.status b{color:var(--ok);font-weight:600}
+textarea{width:100%;height:74px;resize:vertical;background:#0c0718;color:var(--mut);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:13px/1.4 ui-monospace,Consolas,monospace}
+.note{color:var(--mut);font-size:14px;margin:8px 0 0;max-width:70ch}
+details summary{cursor:pointer;color:var(--gold)}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.preview{position:static;order:-1}.tests{grid-template-columns:repeat(3,1fr)}.row{grid-template-columns:1fr}.swatches{grid-template-columns:repeat(2,1fr)}.wrap{padding:18px 14px 60px}}
+</style></head>
+<body><div class="wrap">
+<header><div><h1>Arcane alert widget</h1><p>Pick a look, test every alert, then copy one link into OBS. Nothing to install and no account needed; your choices are remembered in this browser.</p></div>
+<div class="bar"><button id="reset" type="button">Reset to defaults</button></div></header>
+<div class="layout">
+<div class="col">
+<section aria-labelledby="h-look"><h2 id="h-look">Look</h2>
+ <div class="swatches" role="radiogroup" aria-label="Colourway" id="themes"></div>
+ <div class="row"><label for="custom">Custom colours</label><div class="inline"><input type="checkbox" id="custom"><label for="glow" class="lab">Glow</label><input type="color" id="glow" value="#9a63ff"><label for="metal" class="lab">Trim</label><input type="color" id="metal" value="#e9c47a"></div></div>
+ <div class="lab" style="margin:14px 0 8px">Name font</div>
+ <div class="fonts" id="fonts">
+  <label><span><input type="radio" name="font" value="fraunces"> Fraunces</span><span class="pv" style="font-family:'RW Fraunces'">Riddlewick</span></label>
+  <label><span><input type="radio" name="font" value="cinzel"> Cinzel</span><span class="pv" style="font-family:'RW Cinzel'">Riddlewick</span></label>
+  <label><span><input type="radio" name="font" value="garamond"> EB Garamond</span><span class="pv" style="font-family:'RW Garamond'">Riddlewick</span></label>
+ </div>
+ <div class="row"><span class="lab">Intensity</span><span class="seg"><label><input type="radio" name="intensity" value="normal"><span>Full</span></label><label><input type="radio" name="intensity" value="low"><span>Low</span></label></span></div>
+ <div class="row"><span class="lab">Motion</span><span class="seg"><label><input type="radio" name="motion" value="full"><span>Full</span></label><label><input type="radio" name="motion" value="reduced"><span>Reduced</span></label></span></div>
+</section>
+<section aria-labelledby="h-sound"><h2 id="h-sound">Sound and placement</h2>
+ <div class="row"><label for="sound">Alert sounds</label><div class="inline"><input type="checkbox" id="sound"><input type="range" id="volume" min="0" max="100" step="1" aria-label="Volume"><output class="val" id="volumeV"></output></div></div>
+ <div class="row"><label for="position">Position</label><select id="position"><option value="top">Top centre</option><option value="center">Centre</option><option value="bottom">Bottom centre</option><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option></select></div>
+ <div class="row"><label for="scale">Size</label><div class="inline"><input type="range" id="scale" min="0.5" max="1.5" step="0.05"><output class="val" id="scaleV"></output></div></div>
+ <div class="row"><label for="gap">Pause between alerts</label><div class="inline"><input type="range" id="gap" min="0" max="5" step="0.1"><output class="val" id="gapV"></output></div></div>
+</section>
+<section aria-labelledby="h-alerts"><h2 id="h-alerts">Alerts</h2>
+ <table><thead><tr><th scope="col">On</th><th scope="col">Alert</th><th scope="col">Top line</th><th scope="col">Seconds</th></tr></thead><tbody id="types"></tbody></table>
+ <p class="note">Leave a top line empty to use the built-in text. Seconds left empty use each alert's own length.</p>
+</section>
+<section aria-labelledby="h-demo"><h2 id="h-demo">Demo mode</h2>
+ <div class="row"><label for="demo">Play made-up events</label><div class="inline"><input type="checkbox" id="demo"><label for="demoEvery" class="lab">every</label><input type="number" id="demoEvery" min="4" max="60" step="1"><span class="lab">seconds</span></div></div>
+ <p class="note">For trying the widget, recording a showcase or rehearsing. Turn it off before you go live.</p>
+</section>
+</div>
+<div class="preview">
+<section aria-labelledby="h-prev"><div class="bar" style="justify-content:space-between;margin-bottom:12px"><h2 id="h-prev" style="margin:0">Preview</h2>
+ <span class="seg" role="radiogroup" aria-label="Preview background"><label><input type="radio" name="bg" value="checker" checked><span>Transparent</span></label><label><input type="radio" name="bg" value="dark"><span>Dark</span></label><label><input type="radio" name="bg" value="light"><span>Light</span></label><label><input type="radio" name="bg" value="image"><span>Screenshot</span></label></span></div>
+ <div class="stage checker" id="stage"><div class="inner" id="inner"><canvas id="c" aria-label="Alert preview"></canvas></div></div>
+ <input type="file" id="file" accept="image/*" hidden>
+ <div class="row" style="grid-template-columns:1fr 1fr;margin-top:14px"><input type="text" id="tname" value="Mira Starfall" aria-label="Test name" maxlength="40"><input type="text" id="tval" value="" aria-label="Test value" placeholder="Number or amount"></div>
+ <div class="tests" id="tests"></div>
+ <p class="status" id="status" aria-live="polite">Ready.</p>
+</section>
+<section aria-labelledby="h-save"><h2 id="h-save">Use it in OBS</h2>
+ <ol class="note" style="padding-left:20px;margin:0 0 12px"><li>In OBS add a <b>Browser</b> source, leave <b>Local file</b> unticked, paste the link below as the URL, and set width 1920 and height 1080.</li><li>Tick <b>Control audio via OBS</b> if you want the sounds on their own mixer slider.</li><li>Changed something here? Copy the link again and paste it over the old one.</li></ol>
+ <label for="url" class="lab">Browser source link</label><textarea id="url" readonly></textarea>
+ <div class="bar" style="margin-top:10px"><button class="primary" id="copy" type="button">Copy link</button><button id="dl" type="button">Download settings file</button><button id="send" type="button">Send test to open widget</button></div>
+ <details style="margin-top:12px"><summary>Prefer a file instead of a long link?</summary><p class="note">Download the settings file, put it next to <code>widget.html</code> (same folder, keep the name <code>widget-settings.js</code>), then use <code>widget.html</code> as a Local file source. The link always wins over the file.</p></details>
+</section>
+</div></div></div>
+<script src="engine.js"></script><script src="alerts-b.js"></script><script src="widget-core.js"></script>
+<script>
+(function () {
+  const W = window.ArcaneWidget, A = window.ARCANE, KEY = 'riddlewick-arcane-widget';
+  const NAMES = { follow: 'Follower', sub: 'Subscriber', gift: 'Gifted subs', donation: 'Donation', raid: 'Raid', milestone: 'Milestone' };
+  const $ = id => document.getElementById(id);
+  let S = W.merge(W.DEFAULTS, (() => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } })());
+  // colourway swatches from the engine tokens
+  for (const [k, th] of Object.entries(A.THEMES)) $('themes').insertAdjacentHTML('beforeend', `<label class="sw"><input type="radio" name="theme" value="${k}" aria-label="${th.label}"><span class="chip" style="background:linear-gradient(135deg,${th.plate2} 0 35%,${th.glow} 35% 70%,${th.metal} 70%)"></span><b>${th.label}</b></label>`);
+  for (const t of W.TYPES) { const D = A.DEF[t]; $('types').insertAdjacentHTML('beforeend', `<tr><td><input type="checkbox" data-t="${t}" data-k="on" aria-label="${NAMES[t]} on"></td><td>${NAMES[t]}</td><td><input type="text" data-t="${t}" data-k="label" placeholder="${W.LABEL[t] || 'N Gifted Subs'}" aria-label="${NAMES[t]} top line" maxlength="32"></td><td><input type="number" data-t="${t}" data-k="duration" min="${D.min}" max="${D.max}" step="0.5" placeholder="${D.T}" aria-label="${NAMES[t]} seconds (${D.min} to ${D.max})"></td></tr>`);
+    $('tests').insertAdjacentHTML('beforeend', `<button type="button" data-test="${t}">${NAMES[t]}</button>`); }
+  const w = W.create({ canvas: $('c'), settings: S, onState: st => { $('status').innerHTML = st.playing ? `Playing <b>${NAMES[st.playing.type]}</b>${st.queued ? ` · ${st.queued} waiting` : ''}` : (st.queued ? `${st.queued} waiting` : 'Ready.'); } });
+  function fill() {
+    document.querySelector(`input[name=theme][value="${S.theme}"]`).checked = true; document.querySelector(`input[name=font][value="${S.font}"]`).checked = true;
+    document.querySelector(`input[name=intensity][value="${S.intensity}"]`).checked = true; document.querySelector(`input[name=motion][value="${S.motion}"]`).checked = true;
+    $('custom').checked = !!(S.glow || S.metal); if (S.glow) $('glow').value = S.glow; if (S.metal) $('metal').value = S.metal;
+    $('sound').checked = S.sound !== false; $('volume').value = S.volume; $('position').value = S.position; $('scale').value = S.scale; $('gap').value = S.gap;
+    $('demo').checked = !!S.demo; $('demoEvery').value = S.demoEvery;
+    document.querySelectorAll('[data-t]').forEach(el => { const v = S.types[el.dataset.t][el.dataset.k]; if (el.type === 'checkbox') el.checked = v !== false; else el.value = v || ''; });
+  }
+  function read() {
+    S.theme = document.querySelector('input[name=theme]:checked').value; S.font = document.querySelector('input[name=font]:checked').value;
+    S.intensity = document.querySelector('input[name=intensity]:checked').value; S.motion = document.querySelector('input[name=motion]:checked').value;
+    S.glow = $('custom').checked ? $('glow').value : ''; S.metal = $('custom').checked ? $('metal').value : '';
+    S.sound = $('sound').checked; S.volume = +$('volume').value; S.position = $('position').value; S.scale = +$('scale').value; S.gap = +$('gap').value;
+    S.demo = $('demo').checked; S.demoEvery = Math.max(4, +$('demoEvery').value || 9);
+    document.querySelectorAll('[data-t]').forEach(el => { const T = S.types[el.dataset.t]; T[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.dataset.k === 'duration' ? (+el.value || 0) : el.value.trim(); });
+  }
+  const minimal = () => { const d = W.DEFAULTS, o = {}; for (const k in S) { if (k === 'types') continue; if (JSON.stringify(S[k]) !== JSON.stringify(d[k])) o[k] = S[k]; }
+    const ty = {}; for (const t of W.TYPES) { const x = {}; for (const k in S.types[t]) if (S.types[t][k] !== d.types[t][k]) x[k] = S.types[t][k]; if (Object.keys(x).length) ty[t] = x; } if (Object.keys(ty).length) o.types = ty; return o; };
+  function sync() {
+    $('volumeV').value = S.volume; $('scaleV').value = S.scale.toFixed(2) + '×'; $('gapV').value = S.gap.toFixed(1) + ' s';
+    const base = location.href.replace(/[^/]*([?#].*)?$/, ''), m = minimal(); $('url').value = base + 'widget.html' + (Object.keys(m).length ? '?s=' + W.encode(m) : '');
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    w.apply(Object.assign({}, S, { demo: S.demo }));
+  }
+  document.addEventListener('input', e => { if (e.target.closest('.preview') && e.target.id !== 'tname' && e.target.id !== 'tval' && e.target.name !== 'bg') return; if (['tname', 'tval', 'file'].includes(e.target.id) || e.target.name === 'bg') return; read(); sync(); });
+  document.addEventListener('change', e => { if (['tname', 'tval', 'file'].includes(e.target.id) || e.target.name === 'bg') return; read(); sync(); });
+  // preview stage scaling (1920x1080 inside the card) + backgrounds
+  const fit = () => { const s = $('stage').clientWidth / 1920; $('inner').style.transform = `scale(${s})`; }; new ResizeObserver(fit).observe($('stage')); fit();
+  document.querySelectorAll('input[name=bg]').forEach(r => r.addEventListener('change', () => { const v = r.value; $('stage').className = 'stage ' + (v === 'image' ? '' : v); if (v === 'image') $('file').click(); else { const i = $('bgimg'); if (i) i.remove(); } }));
+  $('file').addEventListener('change', () => { const f = $('file').files[0]; if (!f) return; let i = $('bgimg'); if (!i) { i = new Image(); i.id = 'bgimg'; i.className = 'bgimg'; i.alt = 'Your screenshot'; $('stage').prepend(i); } i.src = URL.createObjectURL(f); });
+  // test events
+  const ev = t => { const n = $('tname').value.trim() || 'Mira Starfall', v = $('tval').value.trim(), e = { type: t, name: n };
+    if (t === 'gift') e.count = +v || 5; if (t === 'donation') e.amount = v || '€5.00'; if (t === 'raid') e.viewers = +v || 42; if (t === 'sub' && v) e.detail = /\D/.test(v) ? v : v + ' months'; if (t === 'milestone') e.name = $('tname').value.trim() || '1,000 Followers'; return e; };
+  $('tests').addEventListener('click', e => { const b = e.target.closest('[data-test]'); if (!b) return; if (!w.push(ev(b.dataset.test))) $('status').textContent = NAMES[b.dataset.test] + ' is switched off in Alerts.'; });
+  let bc = null; try { bc = new BroadcastChannel('riddlewick-arcane'); } catch (e) {}
+  $('send').addEventListener('click', () => { if (!bc) { $('status').textContent = 'This browser cannot reach the widget directly. Use the test keys 1-6 in OBS (Interact).'; return; }
+    bc.postMessage({ cmd: 'settings', settings: S }); bc.postMessage({ cmd: 'event', event: ev('follow') }); $('status').innerHTML = 'Sent a test follower to any open widget in this browser.'; });
+  $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('url').value); } catch (e) { $('url').select(); document.execCommand('copy'); } $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy link', 1600); });
+  $('dl').addEventListener('click', () => { const blob = new Blob(['/* Riddlewick Arcane widget settings - made with settings.html. Keep next to widget.html. */\nwindow.ARCANE_WIDGET = ' + JSON.stringify(minimal(), null, 1) + ';\n'], { type: 'text/javascript' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'widget-settings.js'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); });
+  $('reset').addEventListener('click', () => { S = W.merge(W.DEFAULTS, {}); fill(); sync(); $('status').textContent = 'Back to the defaults.'; });
+  window.__settings = { get: () => S, widget: w };
+  w.ready.then(() => { fill(); sync(); });
+})();
+</script></body></html>

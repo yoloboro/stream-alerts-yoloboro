@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Riddlewick Arcane - scene</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"RW Fraunces";src:url(fonts/Fraunces-VF.ttf) format("truetype");font-weight:100 900}
+@font-face{font-family:"RW Cinzel";src:url(fonts/Cinzel-Variable.ttf) format("truetype");font-weight:400 900}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+#c{position:absolute;left:50%;top:50%;transform-origin:center}
+</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="settings.js" onerror="window.ARCANE_SETTINGS={}"></script>
+<script src="engine.js"></script><script src="scenes.js"></script>
+<script>
+/* Browser source for every scene: scene.html?scene=starting|brb|ending|overlay|chat|stinger|panel&theme=arcane&...
+   OBS browser source size 1920 x 1080 (chat: its own w x h, default 480 x 800; panel: 640 x 220). Options: settings.js / guide. */
+(function () {
+  const A = window.ARCANE, S = A.scenes, c = document.getElementById('c'), ctx = c.getContext('2d');
+  const q = new URLSearchParams(location.search), G = (window.ARCANE_SETTINGS || {}).scenes || {};
+  const pick = (k, d) => q.has(k) ? q.get(k) : (G[k] !== undefined && G[k] !== '' ? G[k] : d);
+  const bool = v => !(v === false || v === 'false' || v === '0' || v === 'off' || v === 0);
+  const scene = S[pick('scene', 'starting')] ? pick('scene', 'starting') : 'starting';
+  const cfg = { theme: pick('theme', (window.ARCANE_SETTINGS || {}).theme || 'arcane'), text: bool(pick('text', true)), title: pick('title', ''), kicker: pick('kicker', ''), streamer: pick('streamer', ''),
+    message: pick('message', ''), socials: pick('socials', ''), cam: bool(pick('cam', true)), recent: bool(pick('recent', true)), ticker: bool(pick('ticker', true)), tickerText: pick('tickerText', ''),
+    follower: pick('follower', ''), subscriber: pick('subscriber', ''), camLabel: pick('camLabel', ''), opacity: pick('opacity', .55) };
+  if (scene === 'chat') { c.width = +pick('w', 480); c.height = +pick('h', 800); }
+  if (scene === 'panel') { c.width = 640; c.height = 220; }
+  const fit = () => { const s = Math.min(innerWidth / c.width, innerHeight / c.height); c.style.transform = 'translate(-50%,-50%) scale(' + s + ')'; };
+  addEventListener('resize', fit); fit();
+  const reduced = pick('motion', 'full') === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mins = +pick('countdown', 0); let t0 = 0;
+  const cd = t => { if (!mins) return ''; const r = Math.max(0, mins * 60 - t); return r <= 0 ? pick('countdownEnd', 'Now') : String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(Math.floor(r % 60)).padStart(2, '0'); };
+  function frame(now) { if (!t0) t0 = now; const real = (now - t0) / 1000, t = reduced && scene !== 'stinger' ? real * .2 : real;
+    if (scene === 'stinger' && real > S.STING.T) { ctx.clearRect(0, 0, c.width, c.height); return; }
+    S[scene](ctx, t, Object.assign({}, cfg, { live: true, countdown: cd(real) })); requestAnimationFrame(frame); }
+  window.render = (t, o) => { const c2 = Object.assign({}, cfg, o || {}); S[c2.scene || scene](ctx, t, c2); };
+  window.ready = A.ready.then(() => true);
+  A.ready.then(() => { if (!q.has('render')) requestAnimationFrame(frame); });
+})();
+</script></body></html>
